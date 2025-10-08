@@ -12,6 +12,7 @@ export default function Home() {
     const [isEmailValid, setIsEmailValid] = useState(false);
     const [isMoreThanThree, setIsMoreThanThree] = useState(false);
     const [fetchEmails, setFetchEmails] = useState([]);
+    const [isDomainValid, setIsDomainValid] = useState(true);
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -43,6 +44,7 @@ export default function Home() {
             getEmails();
         } catch (err) {
             console.error(err);
+            setIsDomainValid(false);
         }
     };
 
@@ -55,18 +57,17 @@ export default function Home() {
     const clearEmails = async () => {
         try {
             const res = await axios.delete("http://localhost:5000/api/mails");
-            console.log(res.data); 
+            console.log(res.data);
             getEmails();
         } catch (err) {
             console.error("Failed to clear emails:", err);
         }
     };
 
-
     const sortedEmails = [...fetchEmails].sort((a, b) => b.repeats - a.repeats);
     const rankedEmails = sortedEmails.map((item, index) => ({
-        ...item,          
-        number: index + 1 
+        ...item,
+        number: index + 1
     }));
 
     return (
@@ -102,7 +103,6 @@ export default function Home() {
                     ))}
                 </div>
             )}
-
             <div style={{ marginTop: '20px' }}>
                 <button
                     onClick={sendEmails}
@@ -117,20 +117,23 @@ export default function Home() {
                         borderRadius: '4px',
                     }}
                 >
-                    <FaShoppingCart size={16} color="white" /> {!isMoreThanThree ? "Enter more than 3 emails" : "Send Emails"}
+                    <FaShoppingCart size={16} color="white" /> {!isMoreThanThree ? "Enter more than 2 emails" : "Send Emails"}
                 </button>
             </div>
-            <div style={{ marginTop: '60px' }}>
-                <h2>Most Freuently Send Emails</h2>
-                <div style={{ marginTop: '20px' }}>
-                    {rankedEmails.length > 0 && (
-                        <EmailForm/>
-                    )}
-                    {rankedEmails.map((email, index) => (
-                        <EmailItem key={index} email={email} />
-                    ))}
+            {!isDomainValid && (
+                <h3>Some emails contain forbidden domains</h3>
+            )}
+            {rankedEmails.length > 0 && (
+                <div style={{ marginTop: '60px' }}>
+                    <h2>Most Freuently Send Emails</h2>
+                    <div style={{ marginTop: '20px' }}>
+                        <EmailForm />
+                        {rankedEmails.map((email, index) => (
+                            <EmailItem key={index} email={email} />
+                        ))}
+                    </div>
                 </div>
-            </div>
+            )}
         </div>
     );
 }

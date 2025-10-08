@@ -36,17 +36,18 @@ app.post("/api/mails", async (req, res) => {
     }
 
     const forbiddenDomains = ["gmail.com", "yahoo.com", "sunray.dev"];
-    const invalidEmails = [];
-
-    const result = [];
 
     for (let email of emails) {
-      const domain = email.split("@")[1]; 
+      const domain = email.split("@")[1];
       if (domain && forbiddenDomains.includes(domain.toLowerCase())) {
-        invalidEmails.push(email);
-        continue; 
+        return res.status(400).json({
+          error: `Email "${email}" contains a forbidden domain`,
+        });
       }
+    }
 
+    const result = [];
+    for (let email of emails) {
       let mail = await Mail.findOne({ email });
       if (mail) {
         mail.repeats += 1;
@@ -55,12 +56,6 @@ app.post("/api/mails", async (req, res) => {
       }
       await mail.save();
       result.push(mail);
-    }
-
-    if (invalidEmails.length > 0) {
-      return res.status(400).json({
-        error: `Some emails contain forbidden domains: ${invalidEmails.join(", ")}`,
-      });
     }
 
     res.json(result);
